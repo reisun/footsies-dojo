@@ -14,9 +14,19 @@
 
 ## Dockerプロジェクト名・コンテナ名
 
-- `footsies-dojo-websocket-relay-1`: オンライン対戦のWebSocket中継サーバー（HTTP `/` はヘルスチェック）。
-- `footsies-dojo-quick-tunnel-1`: 中継サーバーを公開するcloudflared。
+- `game-footsies-dojo-websocket-relay-1`: オンライン対戦のWebSocket中継サーバー（HTTP `/` はヘルスチェック）。
+- `game-footsies-dojo-quick-tunnel-1`: 中継サーバーを公開するcloudflared。
 
-Compose プロジェクト名はベース Compose のトップレベル `name: footsies-dojo` で固定する。Docker Desktop の親階層は `footsies-dojo`、内部ネットワークは `footsies-dojo_default` となる。起動スクリプトからも同じ設定を使う。
+Compose プロジェクト名はベース Compose のトップレベル `name: game-footsies-dojo` で固定する。Docker Desktop の親階層は `game-footsies-dojo`、内部ネットワークは `game-footsies-dojo_default` となる。起動スクリプトからも同じ設定を使う。
 
 両方ともcontainer_nameを指定し、Composeファイルの親ディレクトリ名に依存しない名前にする。Docker内の接続先service名は引き続き `footsies-server:3001`。
+
+## プロジェクト名と起動
+
+リポジトリと標準配置先は `reisun/game-footsies-dojo`、`~/workspace/game-footsies-dojo`。Pages の公開先は `https://reisun.github.io/game-footsies-dojo/`。画面上のゲームタイトルは変更しない。
+
+```bash
+python3 ~/workspace/reverse-proxy/scripts/quick-tunnels.py start game-footsies-dojo
+```
+
+Docker 内のサービス名 `footsies-server` とポート `3001` は維持する。停止状態から名前を移行した場合、コンテナは停止したまま作成し、公開トンネルの起動・URL 同期は上記の起動コマンドで行う。

@@ -7,7 +7,7 @@ const pkg = JSON.parse(
 );
 
 export default defineConfig({
-  base: "/footsies-dojo/",
+  base: "/game-footsies-dojo/",
   build: {
     outDir: "dist",
   },

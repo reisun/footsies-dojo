@@ -1,7 +1,7 @@
 {
-  "name": "footsies-dojo-server",
+  "name": "game-footsies-dojo-server",
   "version": "1.0.0",
-  "description": "WebSocket relay server for footsies-dojo online multiplayer",
+  "description": "WebSocket relay server for game-footsies-dojo online multiplayer",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

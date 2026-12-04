@@ -1,5 +1,5 @@
 {
-  "name": "footsies-dojo",
+  "name": "game-footsies-dojo",
   "version": "0.1.0",
   "description": "差し合い（footsies）特化の2D格闘ゲームを新規作成する。",
   "type": "module",
@@ -10,15 +10,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/reisun/footsies-dojo.git"
+    "url": "git+https://github.com/reisun/game-footsies-dojo.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/reisun/footsies-dojo/issues"
+    "url": "https://github.com/reisun/game-footsies-dojo/issues"
   },
-  "homepage": "https://github.com/reisun/footsies-dojo#readme",
+  "homepage": "https://github.com/reisun/game-footsies-dojo#readme",
   "devDependencies": {
     "typescript": "^6.0.3",
     "vite": "^8.0.9"
