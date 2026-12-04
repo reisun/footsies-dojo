@@ -1,3 +1,5 @@
+name: footsies-dojo
+
 services:
   footsies-server:
     container_name: footsies-dojo-websocket-relay-1
