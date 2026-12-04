@@ -4,7 +4,7 @@
 - GitHub Pages 起動時に BASE_URL 下の `config.json` を `cache: no-store` で取得する。
 - `apiBaseUrl` は完全な HTTPS URL。認証情報・クエリ・フラグメントを拒否する。
 - 本番で欠落・不正な設定は画面にエラーを表示し、旧リバプロには接続しない。開発モードでは従来のローカル接続設定を使う。
-- Pages ワークフローに固定 URL を既定値として管理する。`workflow_dispatch` の `api_base_url` は一時的な上書きに使える。旧 Repository Variable `QUICK_TUNNEL_URL` は参照しない。生成した `config.json` はコミットしない。
+- Pages ワークフローに固定 URL を既定値として管理する。`workflow_dispatch` の `api_base_url` は一時的な上書きに使える。生成した `config.json` はコミットしない。
 - API とトンネルの起動だけでは Pages を更新しない。URL が固定のため、起動時同期・常時監視・周期同期は不要。
 
 ## WebSocket
@@ -14,7 +14,7 @@
 ## Dockerプロジェクト名・コンテナ名
 
 - `game-footsies-dojo-websocket-relay-1`: オンライン対戦のWebSocket中継サーバー（HTTP `/` はヘルスチェック）。
-- `game-footsies-dojo-quick-tunnel-1`: 中継サーバーを公開するcloudflared。
+- `game-footsies-dojo-named-tunnel-1`: 中継サーバーを公開するcloudflared。
 
 Compose プロジェクト名はベース Compose のトップレベル `name: game-footsies-dojo` で固定する。Docker Desktop の親階層は `game-footsies-dojo`、内部ネットワークは `game-footsies-dojo_default` となる。起動スクリプトからも同じ設定を使う。
 
@@ -45,8 +45,6 @@ python3 ../web-publishing/scripts/named-tunnels.py sync game-footsies-dojo
 
 Pages は既定ブランチへの push でも固定 URL を使ってデプロイされる。再起動ごとの変数更新や GitHub 専用 PAT は不要。再デプロイ完了後に画面を再読み込みする。
 
-共有設定は `../web-publishing/tunnels/game-footsies-dojo.yml`。互換性のため Compose サービス名 `quick-tunnel` を維持するが、実体は固定の named tunnel であり、Quick Tunnel の URL 発行要求は送らない。`restart: "no"` とし、停止・失敗後に自動起動しない。
+共有設定は `../web-publishing/tunnels/game-footsies-dojo.yml`。Compose サービス名は `named-tunnel`。固定の named tunnel に接続する。`restart: "no"` とし、停止・失敗後に自動起動しない。
 
 トンネルコンテナへは当該トンネルの接続用トークンファイルだけを読み取り専用で渡す。Cloudflare 初期設定用 API トークンや GitHub 認証は渡さない。初期設定・認証更新・ログの確認方法は `../web-publishing/README.md` と `../web-publishing/docs/security-auth.md` を参照する。
-
-この文書のファイル名は既存リンクとの互換性のため `quick-tunnel.md` を維持する。
