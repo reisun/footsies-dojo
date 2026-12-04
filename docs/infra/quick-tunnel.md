@@ -1,12 +1,11 @@
-# Quick Tunnel 接続仕様
+# 固定 URL の Cloudflare Tunnel 接続仕様
 
+- 公開接続先は `https://game-footsies-dojo.reisun.dev`。トンネルを再起動しても URL は変わらない。
 - GitHub Pages 起動時に BASE_URL 下の `config.json` を `cache: no-store` で取得する。
 - `apiBaseUrl` は完全な HTTPS URL。認証情報・クエリ・フラグメントを拒否する。
-- 本番で欠落・不正な設定は画面にエラーを表示し、旧リバプロには接続しない。
-- 開発モードでは従来のローカル接続設定を使う。
-- Pages ワークフローは `workflow_dispatch` の `api_base_url` を優先し、未指定時にリポジトリ変数 `QUICK_TUNNEL_URL` を使う。生成ファイルはコミットしない。
-- ワークスペースの `web-publishing/scripts/quick-tunnels.py` が Docker を起動し、トンネルコンテナの起動処理が URL 取得・変数更新・Pages デプロイ要求を行う。
-- Quick Tunnel 再起動で URL が変わるため、設定の再生成と Pages デプロイが必要。
+- 本番で欠落・不正な設定は画面にエラーを表示し、旧リバプロには接続しない。開発モードでは従来のローカル接続設定を使う。
+- Pages ワークフローに固定 URL を既定値として管理する。`workflow_dispatch` の `api_base_url` は一時的な上書きに使える。旧 Repository Variable `QUICK_TUNNEL_URL` は参照しない。生成した `config.json` はコミットしない。
+- API とトンネルの起動だけでは Pages を更新しない。URL が固定のため、起動時同期・常時監視・周期同期は不要。
 
 ## WebSocket
 
@@ -26,20 +25,28 @@ Compose プロジェクト名はベース Compose のトップレベル `name: g
 リポジトリと標準配置先は `reisun/game-footsies-dojo`、`~/workspace/game-footsies-dojo`。Pages の公開先は `https://reisun.github.io/game-footsies-dojo/`。画面上のゲームタイトルは変更しない。
 
 ```bash
-python3 ~/workspace/web-publishing/scripts/quick-tunnels.py start game-footsies-dojo
+python3 ~/workspace/web-publishing/scripts/named-tunnels.py start game-footsies-dojo
 ```
 
-Docker 内のサービス名 `footsies-server` とポート `3001` は維持する。停止状態から名前を移行した場合、コンテナは停止したまま作成し、公開トンネルの起動・URL 同期は上記の起動コマンドで行う。
+Docker 内のサービス名 `footsies-server` とポート `3001` は維持する。停止状態から名前を移行した場合、コンテナは停止したまま作成し、公開トンネルの起動は上記の起動コマンドで行う。
 
-## コンテナ起動時の自動同期
+## 起動・停止と Pages の更新
 
-共通トンネル設定の反映後は、API と `quick-tunnel` を Docker Desktop などから起動すると、トンネルコンテナの起動処理が一度だけ公開 URL を取得し、API の疎通確認後に Pages の接続先を更新して再デプロイを要求する。`docker start` / `docker restart` も同じ動作となる。API だけを起動してもトンネルは起動しない。
-
-常時監視・周期的な URL 同期は行わない。起動時の同期失敗時はトンネルを継続し、手動同期またはトンネル再起動で再試行する。Pages のデプロイ完了後に画面を再読み込みする。
+プロジェクトのルートから実行する。
 
 ```bash
-# 起動済みトンネルの同期を手動で再試行
-python3 ../web-publishing/scripts/quick-tunnels.py sync game-footsies-dojo
+# API と固定トンネルを明示的に起動（Pages は更新しない）
+python3 ../web-publishing/scripts/named-tunnels.py start game-footsies-dojo
+# トンネルだけ停止（API・データ volume は維持）
+python3 ../web-publishing/scripts/named-tunnels.py stop game-footsies-dojo
+# 必要時のみ、公開ヘルス確認後に Pages の再デプロイを要求
+python3 ../web-publishing/scripts/named-tunnels.py sync game-footsies-dojo
 ```
 
-共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../web-publishing/README.md` を参照する。
+Pages は既定ブランチへの push でも固定 URL を使ってデプロイされる。再起動ごとの変数更新や GitHub 専用 PAT は不要。再デプロイ完了後に画面を再読み込みする。
+
+共有設定は `../web-publishing/tunnels/game-footsies-dojo.yml`。互換性のため Compose サービス名 `quick-tunnel` を維持するが、実体は固定の named tunnel であり、Quick Tunnel の URL 発行要求は送らない。`restart: "no"` とし、停止・失敗後に自動起動しない。
+
+トンネルコンテナへは当該トンネルの接続用トークンファイルだけを読み取り専用で渡す。Cloudflare 初期設定用 API トークンや GitHub 認証は渡さない。初期設定・認証更新・ログの確認方法は `../web-publishing/README.md` と `../web-publishing/docs/security-auth.md` を参照する。
+
+この文書のファイル名は既存リンクとの互換性のため `quick-tunnel.md` を維持する。
