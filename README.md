@@ -143,8 +143,8 @@ npm run build
 
 GitHub Pages の画面は起動前に `config.json` をキャッシュなしで取得します。`.github/workflows/deploy.yml` は固定 URL `https://game-footsies-dojo.reisun.dev` を既定値として `public/config.json` を生成します。画面は HTTPS を WSS に変換して WebSocket 接続します。通常のビルドに Repository Variable や専用 PAT は不要です。設定が欠落・不正な場合はエラーを表示します。旧リバプロへのフォールバックはありません。
 
-Compose プロジェクト名は `game-footsies-dojo`（Docker Desktop の親階層）、ネットワーク名は `game-footsies-dojo_default` です。`server/docker-compose.yml` のトップレベル `name` で固定しています。コンテナ名は中継サーバーが `game-footsies-dojo-websocket-relay-1`、トンネルが `game-footsies-dojo-quick-tunnel-1` です。中継サーバーは `footsies-server:3001` で起動し、同じ Compose ネットワーク内の固定 Cloudflare Tunnel から直接接続します。共有リバプロ・共有ネットワークは不要です。互換性のためトンネルの Compose サービス名 `quick-tunnel` と既存コンテナ名は維持します。
+Compose プロジェクト名は `game-footsies-dojo`（Docker Desktop の親階層）、ネットワーク名は `game-footsies-dojo_default` です。`server/docker-compose.yml` のトップレベル `name` で固定しています。コンテナ名は中継サーバーが `game-footsies-dojo-websocket-relay-1`、トンネルが `game-footsies-dojo-named-tunnel-1` です。中継サーバーは `footsies-server:3001` で起動し、同じ Compose ネットワーク内の固定 Cloudflare Tunnel から直接接続します。共有リバプロ・共有ネットワークは不要です。トンネルの Compose サービス名は `named-tunnel` です。
 
-起動は `python3 ../web-publishing/scripts/named-tunnels.py start game-footsies-dojo` で行います。再起動しても URL は変わらず、起動時の URL 同期・Pages 再デプロイは行いません。必要時のみ `sync game-footsies-dojo` で公開ヘルス確認と Pages 再デプロイを要求します。トンネル URL の `/` はヘルスチェックです。WebSocket は `https://reisun.github.io` とローカル開発オリジンを許可します。詳細は [固定トンネル手順](./docs/infra/quick-tunnel.md) と `../web-publishing/README.md` を参照してください。
+起動は `python3 ../web-publishing/scripts/named-tunnels.py start game-footsies-dojo` で行います。再起動しても URL は変わらず、起動時の URL 同期・Pages 再デプロイは行いません。必要時のみ `sync game-footsies-dojo` で公開ヘルス確認と Pages 再デプロイを要求します。トンネル URL の `/` はヘルスチェックです。WebSocket は `https://reisun.github.io` とローカル開発オリジンを許可します。詳細は [固定トンネル手順](./docs/infra/named-tunnel.md) と `../web-publishing/README.md` を参照してください。
 
 ローカル開発では従来どおり `ws://localhost:3001`（または `VITE_WS_HOST`）を使います。生成した `public/config.json` はコミットしません。
