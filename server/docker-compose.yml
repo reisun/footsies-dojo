@@ -1,8 +1,8 @@
-name: footsies-dojo
+name: game-footsies-dojo
 
 services:
   footsies-server:
-    container_name: footsies-dojo-websocket-relay-1
+    container_name: game-footsies-dojo-websocket-relay-1
     build: .
     restart: unless-stopped
     ports:

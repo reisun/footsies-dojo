@@ -321,5 +321,5 @@ setInterval(() => {
 }, 60_000);
 
 httpServer.listen(PORT, () => {
-  log(`footsies-dojo relay server listening on port ${PORT}`);
+  log(`game-footsies-dojo relay server listening on port ${PORT}`);
 });
