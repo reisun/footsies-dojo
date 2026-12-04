@@ -5,7 +5,7 @@
 - 本番で欠落・不正な設定は画面にエラーを表示し、旧リバプロには接続しない。
 - 開発モードでは従来のローカル接続設定を使う。
 - Pages ワークフローは `workflow_dispatch` の `api_base_url` を優先し、未指定時にリポジトリ変数 `QUICK_TUNNEL_URL` を使う。生成ファイルはコミットしない。
-- ワークスペースの `reverse-proxy/scripts/quick-tunnels.py` が Docker を起動し、トンネルコンテナの起動処理が URL 取得・変数更新・Pages デプロイ要求を行う。
+- ワークスペースの `web-publishing/scripts/quick-tunnels.py` が Docker を起動し、トンネルコンテナの起動処理が URL 取得・変数更新・Pages デプロイ要求を行う。
 - Quick Tunnel 再起動で URL が変わるため、設定の再生成と Pages デプロイが必要。
 
 ## WebSocket
@@ -26,7 +26,7 @@ Compose プロジェクト名はベース Compose のトップレベル `name: g
 リポジトリと標準配置先は `reisun/game-footsies-dojo`、`~/workspace/game-footsies-dojo`。Pages の公開先は `https://reisun.github.io/game-footsies-dojo/`。画面上のゲームタイトルは変更しない。
 
 ```bash
-python3 ~/workspace/reverse-proxy/scripts/quick-tunnels.py start game-footsies-dojo
+python3 ~/workspace/web-publishing/scripts/quick-tunnels.py start game-footsies-dojo
 ```
 
 Docker 内のサービス名 `footsies-server` とポート `3001` は維持する。停止状態から名前を移行した場合、コンテナは停止したまま作成し、公開トンネルの起動・URL 同期は上記の起動コマンドで行う。
@@ -39,7 +39,7 @@ Docker 内のサービス名 `footsies-server` とポート `3001` は維持す�
 
 ```bash
 # 起動済みトンネルの同期を手動で再試行
-python3 ../reverse-proxy/scripts/quick-tunnels.py sync game-footsies-dojo
+python3 ../web-publishing/scripts/quick-tunnels.py sync game-footsies-dojo
 ```
 
-共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../reverse-proxy/README.md` を参照する。
+共通イメージの反映・読み取り専用 gh 認証・起動ログの確認方法は、`../web-publishing/README.md` を参照する。
